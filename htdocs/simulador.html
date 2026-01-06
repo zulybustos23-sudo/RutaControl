@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Ruta Control - Demo Completa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .controls {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .btn-play {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .btn-pause {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .btn-alert {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #map {
+            height: 500px;
+            border-radius: 10px;
+            border: 3px solid #667eea;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .vehicle-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .vehicle-item {
+            background: #f5f7fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .vehicle-item:hover {
+            background: #e8ecf1;
+            transform: translateX(5px);
+        }
+        
+        .vehicle-item.moving {
+            border-left-color: #43e97b;
+            background: #e8f8f1;
+        }
+        
+        .vehicle-plate {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .vehicle-status {
+            font-size: 12px;
+            color: #7f8c8d;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .alert-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .alert-item {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #ffc107;
+            font-size: 14px;
+        }
+        
+        .alert-item.critical {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        
+        .alert-time {
+            color: #888;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+        
+        .sigma-display {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .sigma-value {
+            font-size: 72px;
+            font-weight: bold;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin: 10px 0;
+        }
+        
+        .sigma-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚗 Simulador Ruta Control</h1>
+        <p>Demostración Interactiva - Sistema de Gestión de Flotas con Six Sigma</p>
+    </div>
+    
+    <div class="controls">
+        <button class="btn btn-play" onclick="iniciarSimulacion()" id="btnPlay">
+            <i class="fas fa-play"></i> Iniciar Simulación
+        </button>
+        <button class="btn btn-pause" onclick="pausarSimulacion()" id="btnPause">
+            <i class="fas fa-pause"></i> Pausar
+        </button>
+        <button class="btn btn-reset" onclick="resetearSimulacion()">
+            <i class="fas fa-redo"></i> Resetear
+        </button>
+        <button class="btn btn-alert" onclick="generarAlertaManual()">
+            <i class="fas fa-exclamation-triangle"></i> Generar Alerta
+        </button>
+    </div>
+    
+    <div class="main-container">
+        <div>
+            <div class="card">
+                <h2><i class="fas fa-map-marked-alt"></i> Mapa en Tiempo Real</h2>
+                <div id="map"></div>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Vehículos Activos</div>
+                        <div class="stat-value" id="vehiculosActivos">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Velocidad Promedio</div>
+                        <div class="stat-value" id="velocidadPromedio">0</div>
+                        <div style="font-size: 12px; color: #888;">km/h</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Combustible Promedio</div>
+                        <div class="stat-value" id="combustiblePromedio">0</div>
+                        <div style="font-size: 12px; color: #888;">%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total Alertas</div>
+                        <div class="stat-value" id="totalAlertas">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div class="card">
+                <h2><i class="fas fa-list"></i> Flota Activa</h2>
+                <div class="vehicle-list" id="vehicleList">
+                    <div style="text-align: center; color: #888; padding: 20px;">
+                        Presiona "Iniciar Simulación"
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h2><i class="fas fa-bell"></i> Alertas Recientes</h2>
+                <div class="alert-list" id="alertList">
+                    <div style="text-align: center; color: #888; padding: 20px;">
+                        Sin alertas
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sigma-display">
+                <div class="sigma-label">NIVEL SIX SIGMA</div>
+                <div class="sigma-value" id="sigmaLevel">3.8</div>
+                <div class="sigma-label">DPMO: <span id="dpmoValue">12,419</span></div>
+                <div style="font-size: 14px; margin-top: 10px; opacity: 0.8;">
+                    Calidad: <span id="calidadValue">98.76%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let vehiculos = [];
+        let markers = {};
+        let simulacionActiva = false;
+        let intervalId = null;
+        let alertCount = 0;
+        
+        // Inicializar mapa
+        function initMap() {
+            map = L.map('map').setView([-0.1807, -78.4678], 13);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap',
+                maxZoom: 19
+            }).addTo(map);
+        }
+        
+        // Crear vehículos
+        function crearVehiculos() {
+            const placas = ['ABC-1234', 'XYZ-5678', 'DEF-9012', 'GHI-3456', 'JKL-7890'];
+            const baseCoords = [
+                [-0.1807, -78.4678],
+                [-0.2201, -78.5125],
+                [-0.1567, -78.4850],
+                [-0.1950, -78.4920],
+                [-0.1700, -78.5050]
+            ];
+            
+            vehiculos = placas.map((placa, i) => ({
+                id: i + 1,
+                placa: placa,
+                lat: baseCoords[i][0],
+                lng: baseCoords[i][1],
+                velocidad: Math.floor(Math.random() * 60 + 20),
+                combustible: Math.floor(Math.random() * 40 + 60),
+                activo: true,
+                marca: ['Toyota', 'Chevrolet', 'Nissan', 'Ford', 'Honda'][i],
+                modelo: ['Hilux', 'D-MAX', 'Frontier', 'Ranger', 'Ridgeline'][i]
+            }));
+            
+            vehiculos.forEach(v => crearMarker(v));
+            actualizarListaVehiculos();
+        }
+        
+        // Crear marker
+        function crearMarker(vehiculo) {
+            const color = vehiculo.activo ? '#43e97b' : '#e74c3c';
+            const icon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background: ${color}; width: 35px; height: 35px; border-radius: 50%; border: 3px solid white; box-shadow: 0 3px 15px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">${vehiculo.id}</div>`,
+                iconSize: [35, 35]
+            });
+            
+            const marker = L.marker([vehiculo.lat, vehiculo.lng], { icon }).addTo(map);
+            marker.bindPopup(`
+                <strong>${vehiculo.placa}</strong><br>
+                ${vehiculo.marca} ${vehiculo.modelo}<br>
+                Velocidad: ${vehiculo.velocidad} km/h<br>
+                Combustible: ${vehiculo.combustible}%
+            `);
+            
+            markers[vehiculo.id] = marker;
+        }
+        
+        // Iniciar simulación
+        function iniciarSimulacion() {
+            if (simulacionActiva) return;
+            
+            if (vehiculos.length === 0) {
+                crearVehiculos();
+            }
+            
+            simulacionActiva = true;
+            document.getElementById('btnPlay').style.opacity = '0.5';
+            
+            intervalId = setInterval(() => {
+                vehiculos.forEach(v => {
+                    if (v.activo) {
+                        // Movimiento
+                        v.lat += (Math.random() - 0.5) * 0.002;
+                        v.lng += (Math.random() - 0.5) * 0.002;
+                        v.velocidad = Math.max(0, Math.min(120, v.velocidad + (Math.random() - 0.5) * 10));
+                        v.combustible = Math.max(10, v.combustible - Math.random() * 0.5);
+                        
+                        // Actualizar marker
+                        if (markers[v.id]) {
+                            markers[v.id].setLatLng([v.lat, v.lng]);
+                            markers[v.id].setPopupContent(`
+                                <strong>${v.placa}</strong><br>
+                                ${v.marca} ${v.modelo}<br>
+                                Velocidad: ${Math.round(v.velocidad)} km/h<br>
+                                Combustible: ${Math.round(v.combustible)}%
+                            `);
+                        }
+                        
+                        // Alertas automáticas
+                        if (v.velocidad > 100 && Math.random() > 0.95) {
+                            generarAlerta(`Exceso de velocidad - ${v.placa} (${Math.round(v.velocidad)} km/h)`, 'critical');
+                        }
+                        
+                        if (v.combustible < 20 && Math.random() > 0.98) {
+                            generarAlerta(`Combustible bajo - ${v.placa} (${Math.round(v.combustible)}%)`, 'warning');
+                        }
+                    }
+                });
+                
+                actualizarEstadisticas();
+                actualizarListaVehiculos();
+            }, 1000);
+        }
+        
+        // Pausar
+        function pausarSimulacion() {
+            if (!simulacionActiva) return;
+            clearInterval(intervalId);
+            simulacionActiva = false;
+            document.getElementById('btnPlay').style.opacity = '1';
+        }
+        
+        // Resetear
+        function resetearSimulacion() {
+            pausarSimulacion();
+            Object.values(markers).forEach(m => map.removeLayer(m));
+            markers = {};
+            vehiculos = [];
+            alertCount = 0;
+            
+            document.getElementById('vehicleList').innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">Presiona "Iniciar Simulación"</div>';
+            document.getElementById('alertList').innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">Sin alertas</div>';
+            document.getElementById('vehiculosActivos').textContent = '0';
+            document.getElementById('velocidadPromedio').textContent = '0';
+            document.getElementById('combustiblePromedio').textContent = '0';
+            document.getElementById('totalAlertas').textContent = '0';
+        }
+        
+        // Actualizar estadísticas
+        function actualizarEstadisticas() {
+            const activos = vehiculos.filter(v => v.activo).length;
+            const velPromedio = vehiculos.reduce((sum, v) => sum + v.velocidad, 0) / vehiculos.length;
+            const combPromedio = vehiculos.reduce((sum, v) => sum + v.combustible, 0) / vehiculos.length;
+            
+            document.getElementById('vehiculosActivos').textContent = activos;
+            document.getElementById('velocidadPromedio').textContent = Math.round(velPromedio);
+            document.getElementById('combustiblePromedio').textContent = Math.round(combPromedio);
+            document.getElementById('totalAlertas').textContent = alertCount;
+            
+            // Actualizar Sigma
+            const sigma = Math.max(3.0, 4.2 - (alertCount * 0.03));
+            const dpmo = Math.round(6210 + (alertCount * 300));
+            const calidad = ((1 - (dpmo / 1000000)) * 100).toFixed(2);
+            
+            document.getElementById('sigmaLevel').textContent = sigma.toFixed(1);
+            document.getElementById('dpmoValue').textContent = dpmo.toLocaleString();
+            document.getElementById('calidadValue').textContent = calidad + '%';
+        }
+        
+        // Actualizar lista
+        function actualizarListaVehiculos() {
+            const list = document.getElementById('vehicleList');
+            list.innerHTML = vehiculos.map(v => `
+                <div class="vehicle-item ${v.velocidad > 0 ? 'moving' : ''}">
+                    <div class="vehicle-plate">${v.placa}</div>
+                    <div class="vehicle-status">
+                        <span><i class="fas fa-tachometer-alt"></i> ${Math.round(v.velocidad)} km/h</span>
+                        <span><i class="fas fa-gas-pump"></i> ${Math.round(v.combustible)}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Generar alerta
+        function generarAlerta(mensaje, tipo = 'warning') {
+            alertCount++;
+            const list = document.getElementById('alertList');
+            
+            if (list.innerHTML.includes('Sin alertas')) {
+                list.innerHTML = '';
+            }
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert-item ' + tipo;
+            alertDiv.innerHTML = `
+                ${mensaje}
+                <div class="alert-time">Hace ${Math.floor(Math.random() * 10)} minutos</div>
+            `;
+            list.insertBefore(alertDiv, list.firstChild);
+            
+            while (list.children.length > 10) {
+                list.removeChild(list.lastChild);
+            }
+        }
+        
+        // Alerta manual
+        function generarAlertaManual() {
+            if (vehiculos.length === 0) {
+                alert('Inicia la simulación primero');
+                return;
+            }
+            
+            const v = vehiculos[Math.floor(Math.random() * vehiculos.length)];
+            const tipos = [
+                `Alerta de pánico activada - ${v.placa}`,
+                `Geovalla violada - ${v.placa}`,
+                `Batería baja - ${v.placa}`,
+                `Mantenimiento requerido - ${v.placa}`
+            ];
+            
+            generarAlerta(tipos[Math.floor(Math.random() * tipos.length)], 'critical');
+        }
+        
+        // Inicializar
+        window.onload = function() {
+            initMap();
+        };
+    </script>
+</body>
+</html>

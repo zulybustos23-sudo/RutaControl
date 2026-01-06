@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Empresa - Ruta Control</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), #1e40af);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .role-badge {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.yellow { background: #fef3c7; }
+        .stat-icon.red { background: #fee2e2; }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            color: #1f2937;
+        }
+
+        .stat-info p {
+            color: #6b7280;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        #map {
+            height: 500px;
+            border-radius: 10px;
+        }
+
+        .vehicle-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .vehicle-item {
+            padding: 1rem;
+            background: #f9fafb;
+            margin-bottom: 0.75rem;
+            border-radius: 5px;
+            border-left: 4px solid var(--success);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .vehicle-item:hover {
+            background: #f3f4f6;
+            transform: translateX(5px);
+        }
+
+        .vehicle-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-item {
+            padding: 1rem;
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            border-radius: 5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert-item.critical {
+            background: #fee2e2;
+            border-left-color: var(--danger);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            background: #f9fafb;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">🚚 Ruta Control - Panel Empresa</div>
+        <div class="navbar-menu">
+            <div class="nav-item" id="userInfo">👔 Admin</div>
+            <div class="nav-item" onclick="window.location.href='six-sigma.html'">📊 Six Sigma</div>
+            <div class="nav-item" onclick="logout()">🚪 Salir</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="role-badge">👔 ROL: EMPRESA / ADMINISTRADOR - Acceso Total</div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">🚗</div>
+                <div class="stat-info">
+                    <h3 id="totalVehiculos">-</h3>
+                    <p>Vehículos Totales</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div class="stat-info">
+                    <h3 id="vehiculosActivos">-</h3>
+                    <p>En Movimiento</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon yellow">⚠️</div>
+                <div class="stat-info">
+                    <h3 id="alertasActivas">-</h3>
+                    <p>Alertas Activas</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">⛽</div>
+                <div class="stat-info">
+                    <h3 id="consumoTotal">-</h3>
+                    <p>Litros Consumidos</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div>
+                <!-- Map -->
+                <div class="card">
+                    <div class="card-title">🗺️ Mapa en Tiempo Real</div>
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="startSimulation()">▶️ Iniciar</button>
+                        <button class="btn btn-warning" onclick="stopSimulation()">⏸️ Detener</button>
+                        <button class="btn btn-primary" onclick="addVehicle()">➕ Agregar Vehículo</button>
+                    </div>
+                    <div id="map"></div>
+                </div>
+
+                <!-- Viajes Activos -->
+                <div class="card">
+                    <div class="card-title">🚛 Viajes en Curso</div>
+                    <div id="viajesList">Cargando...</div>
+                </div>
+            </div>
+
+            <div>
+                <!-- Vehículos -->
+                <div class="card">
+                    <div class="card-title">🚗 Flota Completa</div>
+                    <div class="vehicle-list" id="vehicleList">Cargando...</div>
+                </div>
+
+                <!-- Alertas -->
+                <div class="card">
+                    <div class="card-title">⚠️ Alertas Recientes</div>
+                    <div id="alertList">Cargando...</div>
+                </div>
+
+                <!-- Conductores -->
+                <div class="card">
+                    <div class="card-title">👥 Conductores</div>
+                    <div id="conductoresList">Cargando...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        const API_BASE = 'api/';
+        let map, markers = {}, simulationInterval = null;
+
+        window.onload = () => {
+            const user = sessionStorage.getItem('user');
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const userData = JSON.parse(user);
+            if (userData.rol !== 'empresa') {
+                alert('Acceso denegado. Solo para administradores.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userInfo').textContent = `👔 ${userData.nombre}`;
+            initMap();
+            loadData();
+        };
+
+        function initMap() {
+            map = L.map('map').setView([-0.1807, -78.4678], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+        }
+
+        async function loadData() {
+            await Promise.all([
+                loadStats(),
+                loadVehicles(),
+                loadAlerts(),
+                loadViajes(),
+                loadConductores()
+            ]);
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch(API_BASE + 'simulator.php?action=stats');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('totalVehiculos').textContent = data.data.total_vehiculos;
+                    document.getElementById('vehiculosActivos').textContent = data.data.vehiculos_activos;
+                    document.getElementById('alertasActivas').textContent = data.data.alertas_activas;
+                    document.getElementById('consumoTotal').textContent = data.data.consumo_total + 'L';
+                }
+            } catch (e) {
+                console.error('Error:', e);
+            }
+        }
+
+        async function loadVehicles() {
+            try {
+                const res = await fetch(API_BASE + 'vehicles.php');
+                const data = await res.json();
+                if (data.success) {
+                    renderVehicles(data.data);
+                }
+            } catch (e) {
+                console.error('Error:', e);
+            }
+        }
+
+        function renderVehicles(vehicles) {
+            const list = document.getElementById('vehicleList');
+            list.innerHTML = vehicles.map(v => {
+                updateMarker(v);
+                return `
+                    <div class="vehicle-item" onclick="focusVehicle(${v.posicion.lat}, ${v.posicion.lng})">
+                        <div class="vehicle-header">
+                            <strong>${v.placa}</strong>
+                            <span class="badge badge-${v.posicion.motor_encendido ? 'success' : 'warning'}">
+                                ${v.posicion.motor_encendido ? 'Activo' : 'Detenido'}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.875rem; color: #6b7280;">
+                            ${v.marca} ${v.modelo} | 📍 ${v.posicion.velocidad.toFixed(0)} km/h | ⛽ ${v.combustible.porcentaje.toFixed(0)}%
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateMarker(vehicle) {
+            const id = vehicle.id;
+            const pos = [vehicle.posicion.lat, vehicle.posicion.lng];
+            
+            if (!markers[id]) {
+                const icon = L.divIcon({
+                    html: `<div style="background: ${vehicle.color}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;">🚗</div>`,
+                    iconSize: [30, 30]
+                });
+                markers[id] = L.marker(pos, { icon }).addTo(map)
+                    .bindPopup(`<strong>${vehicle.placa}</strong><br>${vehicle.marca} ${vehicle.modelo}`);
+            } else {
+                markers[id].setLatLng(pos);
+            }
+        }
+
+        function focusVehicle(lat, lng) {
+            map.setView([lat, lng], 15);
+        }
+
+        async function loadAlerts() {
+            try {
+                const res = await fetch(API_BASE + 'alerts.php?limit=5');
+                const data = await res.json();
+                if (data.success) {
+                    const list = document.getElementById('alertList');
+                    list.innerHTML = data.data.map(a => `
+                        <div class="alert-item ${a.severidad === 'critica' ? 'critical' : ''}">
+                            <strong>${a.tipo.replace(/_/g, ' ')}</strong>
+                            <div style="font-size: 0.875rem; color: #6b7280;">
+                                ${a.vehiculo.placa} - ${a.tiempo_transcurrido}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Error:', e);
+            }
+        }
+
+        async function loadViajes() {
+            const list = document.getElementById('viajesList');
+            list.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Vehículo</th>
+                            <th>Origen</th>
+                            <th>Destino</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PBV-1234</td>
+                            <td>Quito Centro</td>
+                            <td>Valle de los Chillos</td>
+                            <td><span class="badge badge-success">En curso</span></td>
+                        </tr>
+                        <tr>
+                            <td>GYE-5678</td>
+                            <td>Guayaquil</td>
+                            <td>Samborondón</td>
+                            <td><span class="badge badge-success">En curso</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function loadConductores() {
+            const list = document.getElementById('conductoresList');
+            list.innerHTML = `
+                <div style="font-size: 0.875rem;">
+                    <div style="padding: 0.5rem; border-bottom: 1px solid #e5e7eb;">
+                        <strong>Carlos López</strong><br>
+                        <span style="color: #6b7280;">📱 0991234569 | 🚗 PBV-1234</span>
+                    </div>
+                    <div style="padding: 0.5rem; border-bottom: 1px solid #e5e7eb;">
+                        <strong>María García</strong><br>
+                        <span style="color: #6b7280;">📱 0991234570 | 🚗 GYE-5678</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function startSimulation() {
+            if (simulationInterval) return;
+            simulationInterval = setInterval(async () => {
+                await fetch(API_BASE + 'simulator.php?action=update');
+                await loadData();
+            }, 3000);
+        }
+
+        function stopSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+        }
+
+        function addVehicle() {
+            alert('Función para agregar vehículos (demo)');
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

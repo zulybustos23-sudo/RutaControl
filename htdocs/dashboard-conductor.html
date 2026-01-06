@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta Control - Conductor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+        }
+        
+        .top-bar {
+            background: rgba(255,255,255,0.95);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 32px;
+            color: #11998e;
+        }
+        
+        .logo h2 {
+            color: #2c3e50;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .panic-button {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .panic-button:active {
+            transform: scale(0.95);
+        }
+        
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .status-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .vehicle-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .vehicle-plate {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .status-badge {
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-box {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            transition: transform 0.3s;
+        }
+        
+        .metric-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .metric-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+        
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        #map {
+            height: 400px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .action-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .action-btn i {
+            font-size: 32px;
+        }
+        
+        .btn-blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .btn-orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .trip-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .trip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f5f6fa;
+        }
+        
+        .trip-title {
+            font-size: 24px;
+            color: #2c3e50;
+        }
+        
+        .trip-status {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .trip-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .trip-item {
+            padding: 20px;
+            background: #f5f6fa;
+            border-radius: 10px;
+        }
+        
+        .trip-item-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+        
+        .trip-item-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .alert-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .alert-box i {
+            font-size: 32px;
+            color: #856404;
+        }
+        
+        .alert-box.danger {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        
+        .alert-box.danger i {
+            color: #721c24;
+        }
+        
+        @media (max-width: 768px) {
+            .vehicle-plate {
+                font-size: 32px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-steering-wheel"></i>
+            <h2>Ruta Control</h2>
+        </div>
+        <div class="user-info">
+            <button class="panic-button" onclick="activarPanico()">
+                <i class="fas fa-exclamation-triangle"></i> BOTÓN DE PÁNICO
+            </button>
+            <div style="text-align: right; margin-right: 15px;">
+                <strong id="nombreConductor">Carlos Rodríguez</strong><br>
+                <small style="color: #7f8c8d;">Conductor</small>
+            </div>
+            <button style="background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;" onclick="cerrarSesion()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="status-card">
+            <div class="vehicle-status">
+                <div>
+                    <div class="vehicle-plate">ABC-1234</div>
+                    <p style="color: #7f8c8d; font-size: 18px;">Toyota Hilux 2022</p>
+                </div>
+                <div class="status-badge">
+                    <i class="fas fa-circle"></i>
+                    <span>En Ruta</span>
+                </div>
+            </div>
+            
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="metric-value" id="velocidad">65</div>
+                    <div class="metric-label">km/h</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <i class="fas fa-gas-pump"></i>
+                    </div>
+                    <div class="metric-value" id="combustible">75</div>
+                    <div class="metric-label">% Combustible</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div class="metric-value" id="distancia">42.5</div>
+                    <div class="metric-label">km Recorridos</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="metric-value" id="tiempo">2:30</div>
+                    <div class="metric-label">Horas en Ruta</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div class="metric-value" id="temperatura">92</div>
+                    <div class="metric-label">°C Motor</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <i class="fas fa-battery-three-quarters"></i>
+                    </div>
+                    <div class="metric-value" id="bateria">12.8</div>
+                    <div class="metric-label">V Batería</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert-box">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>Ubicación Actual</strong><br>
+                Av. 6 de Diciembre y Naciones Unidas, Quito
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3 style="margin-bottom: 20px; color: #2c3e50;">
+                <i class="fas fa-map-marked-alt"></i> Ubicación en Tiempo Real
+            </h3>
+            <div id="map"></div>
+        </div>
+        
+        <div class="trip-summary">
+            <div class="trip-header">
+                <h3 class="trip-title"><i class="fas fa-route"></i> Viaje Actual</h3>
+                <span class="trip-status">En Progreso</span>
+            </div>
+            
+            <div class="trip-info">
+                <div class="trip-item">
+                    <div class="trip-item-label">ORIGEN</div>
+                    <div class="trip-item-value">Quito Centro</div>
+                </div>
+                <div class="trip-item">
+                    <div class="trip-item-label">DESTINO</div>
+                    <div class="trip-item-value">Aeropuerto</div>
+                </div>
+                <div class="trip-item">
+                    <div class="trip-item-label">HORA INICIO</div>
+                    <div class="trip-item-value">14:30</div>
+                </div>
+                <div class="trip-item">
+                    <div class="trip-item-label">ETA</div>
+                    <div class="trip-item-value">17:15</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3 style="margin-bottom: 20px; color: #2c3e50;">
+                <i class="fas fa-bolt"></i> Acciones Rápidas
+            </h3>
+            <div class="quick-actions">
+                <button class="action-btn btn-blue" onclick="iniciarViaje()">
+                    <i class="fas fa-play"></i>
+                    <span>Iniciar Viaje</span>
+                </button>
+                <button class="action-btn btn-green" onclick="finalizarViaje()">
+                    <i class="fas fa-check"></i>
+                    <span>Finalizar Viaje</span>
+                </button>
+                <button class="action-btn btn-orange" onclick="reportarIncidente()">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Reportar</span>
+                </button>
+                <button class="action-btn btn-blue" onclick="verHistorial()">
+                    <i class="fas fa-history"></i>
+                    <span>Historial</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let currentMarker;
+        
+        function initMap() {
+            map = L.map('map').setView([-0.1807, -78.4678], 14);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+            
+            // Marcador del vehículo actual
+            currentMarker = L.marker([-0.1807, -78.4678], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background: #11998e; width: 40px; height: 40px; border-radius: 50%; border: 4px solid white; box-shadow: 0 3px 15px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;"><i class="fas fa-car"></i></div>',
+                    iconSize: [40, 40]
+                })
+            }).addTo(map);
+            
+            currentMarker.bindPopup(`
+                <strong>ABC-1234</strong><br>
+                Velocidad: 65 km/h<br>
+                Combustible: 75%
+            `).openPopup();
+            
+            // Simular movimiento
+            simulateMovement();
+        }
+        
+        let lat = -0.1807;
+        let lng = -78.4678;
+        
+        function simulateMovement() {
+            setInterval(() => {
+                lat += (Math.random() - 0.5) * 0.001;
+                lng += (Math.random() - 0.5) * 0.001;
+                
+                if (currentMarker) {
+                    currentMarker.setLatLng([lat, lng]);
+                    map.panTo([lat, lng]);
+                }
+                
+                // Actualizar métricas aleatoriamente
+                document.getElementById('velocidad').textContent = Math.floor(Math.random() * 40 + 50);
+                document.getElementById('combustible').textContent = Math.floor(Math.random() * 10 + 70);
+            }, 5000);
+        }
+        
+        function activarPanico() {
+            if (confirm('⚠️ ¿ACTIVAR BOTÓN DE PÁNICO?\n\nSe notificará inmediatamente a:\n- Empresa\n- Propietario\n- Autoridades')) {
+                alert('🚨 ALERTA DE PÁNICO ACTIVADA\n\nSe ha enviado tu ubicación y notificaciones a todos los contactos de emergencia.');
+                // Aquí iría la llamada a la API
+            }
+        }
+        
+        function iniciarViaje() {
+            alert('Viaje iniciado. El GPS está rastreando tu ruta.');
+        }
+        
+        function finalizarViaje() {
+            if (confirm('¿Finalizar el viaje actual?')) {
+                alert('Viaje finalizado. Reporte generado exitosamente.');
+            }
+        }
+        
+        function reportarIncidente() {
+            const incidente = prompt('Describe el incidente:');
+            if (incidente) {
+                alert('Incidente reportado exitosamente. Se ha notificado a la empresa.');
+            }
+        }
+        
+        function verHistorial() {
+            alert('Abriendo historial de viajes...');
+        }
+        
+        function cerrarSesion() {
+            if (confirm('¿Cerrar sesión?')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        window.onload = function() {
+            setTimeout(initMap, 100);
+        };
+    </script>
+</body>
+</html>

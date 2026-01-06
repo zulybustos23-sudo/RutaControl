@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta Control - Iniciar Sesión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .login-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo i {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .logo h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .features {
+            list-style: none;
+            margin-top: 40px;
+        }
+        
+        .features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        .features i {
+            font-size: 24px;
+            margin-right: 15px;
+            background: rgba(255,255,255,0.2);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        
+        .login-right {
+            padding: 60px 40px;
+        }
+        
+        .login-header {
+            margin-bottom: 40px;
+        }
+        
+        .login-header h2 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            color: #7f8c8d;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-input-icon {
+            position: relative;
+        }
+        
+        .form-input-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .form-input-icon input {
+            padding-left: 45px;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            color: #7f8c8d;
+            position: relative;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        
+        .divider::before {
+            left: 0;
+        }
+        
+        .divider::after {
+            right: 0;
+        }
+        
+        .demo-accounts {
+            background: #f5f6fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .demo-accounts h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .demo-account {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .demo-account:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .demo-account span {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .demo-account strong {
+            color: #2c3e50;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-left {
+                padding: 40px 20px;
+            }
+            
+            .features {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <div class="logo">
+                <i class="fas fa-route"></i>
+                <h1>Ruta Control</h1>
+                <p>Sistema de Gestión y Monitoreo de Flotas</p>
+            </div>
+            
+            <ul class="features">
+                <li><i class="fas fa-map-marker-alt"></i><span>Rastreo GPS en Tiempo Real</span></li>
+                <li><i class="fas fa-gas-pump"></i><span>Control de Combustible</span></li>
+                <li><i class="fas fa-bell"></i><span>Alertas Instantáneas</span></li>
+                <li><i class="fas fa-lock"></i><span>Bloqueo Remoto</span></li>
+                <li><i class="fas fa-chart-line"></i><span>Reportes Automáticos</span></li>
+            </ul>
+        </div>
+        
+        <div class="login-right">
+            <div class="login-header">
+                <h2>Iniciar Sesión</h2>
+                <p>Accede a tu panel de control</p>
+            </div>
+            
+            <div id="alertBox" class="alert"></div>
+            
+            <form id="loginForm" onsubmit="iniciarSesion(event)">
+                <div class="form-group">
+                    <label class="form-label">Correo Electrónico</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-input" id="email" placeholder="tu@email.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Contraseña</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-input" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+            
+            <div class="divider">o prueba con</div>
+            
+            <div class="demo-accounts">
+                <h4><i class="fas fa-user-shield"></i> Cuentas Demo</h4>
+                
+                <div class="demo-account" onclick="loginDemo('admin@transportes.com','demo123','empresa')">
+                    <strong>Empresa</strong><span>admin@transportes.com</span>
+                </div>
+                <div class="demo-account" onclick="loginDemo('maria@gmail.com','demo123','propietario')">
+                    <strong>Propietario</strong><span>maria@gmail.com</span>
+                </div>
+                <div class="demo-account" onclick="loginDemo('carlos@gmail.com','demo123','conductor')">
+                    <strong>Conductor</strong><span>carlos@gmail.com</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function mostrarAlerta(mensaje, tipo) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = mensaje;
+            alertBox.className = 'alert alert-' + tipo;
+            alertBox.style.display = 'block';
+            setTimeout(() => alertBox.style.display = 'none', 5000);
+        }
+
+        function guardarSesion(email, rol) {
+            const user = { email, rol };
+            sessionStorage.setItem('user', JSON.stringify(user));
+        }
+        
+        function iniciarSesion(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            let rol = null;
+            if (email === 'admin@transportes.com') rol = 'empresa';
+            else if (email === 'maria@gmail.com') rol = 'propietario';
+            else if (email === 'carlos@gmail.com') rol = 'conductor';
+            
+            if (rol && password === 'demo123') {
+                guardarSesion(email, rol);
+                mostrarAlerta('Inicio de sesión exitoso', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard-' + rol + '.html';
+                }, 1000);
+                return;
+            }
+            
+            mostrarAlerta('Credenciales inválidas', 'error');
+        }
+        
+        function loginDemo(email, password, rol) {
+            guardarSesion(email, rol);
+            mostrarAlerta('Iniciando sesión...', 'success');
+            setTimeout(() => {
+                window.location.href = 'dashboard-' + rol + '.html';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
